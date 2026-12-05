@@ -1,0 +1,314 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>괴담 서재</title><style>
+:root{color-scheme:dark;--bg:#171719;--fg:#ddd9d2;--panel:#252528}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}body.light{color-scheme:light;--bg:#f6f1e7;--fg:#302b26;--panel:#e8e1d5}header{position:sticky;top:0;background:var(--bg);z-index:3;padding:12px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #8884}header strong{flex:1}button,label.pick{background:var(--panel);color:inherit;border:1px solid #8884;border-radius:9px;padding:11px;font:inherit;cursor:pointer}main,aside{max-width:720px;margin:auto;padding:20px}aside{background:var(--panel);border-radius:12px}input[type=file]{display:none}.tools{display:flex;gap:8px;flex-wrap:wrap}.book{display:flex;gap:8px;margin:12px 0}.book button:first-child{flex:1;text-align:left}small{opacity:.65}article{font-size:17px;line-height:1.95;overflow-wrap:anywhere;white-space:pre-wrap;padding-bottom:45vh}section.msg{margin:0 0 1.5em}article img{display:block;max-width:min(100%,400px);max-height:800px;object-fit:contain;margin:1rem auto;filter:drop-shadow(0 2px 8px #0003)}.asset{display:block;text-align:center;white-space:normal}.asset small{font-size:12px}body.noimg .asset{display:none}body.noeffects [class*=glitch-],body.noeffects [class*=glitch-]::before,body.noeffects [class*=glitch-]::after{animation:none!important;text-shadow:none!important}body.noeffects [class*=glitch-]::before,body.noeffects [class*=glitch-]::after{content:none!important}body.noeffects [class*=glitch-]{color:inherit!important;font-size:inherit!important;background:transparent!important} [hidden]{display:none!important} .glitch-redacted.reveal{color:var(--fg)!important;background:transparent!important}label.setting{display:block;margin:12px 0}input[type=range]{width:100%}#progress{height:3px;background:#8884}#bar{height:3px;background:#a58b70;width:0%}
+</style>
+<style>
+    /* Effects Container */
+    .glitch-shake,
+    .glitch-static,
+    .glitch-redacted,
+    .glitch-focus,
+    .glitch-bold,
+    .glitch-shatter,
+    .glitch-desync,
+    .glitch-chromatic {
+        display: inline-block !important;
+        vertical-align: baseline !important;
+    }
+
+    /* 1. Shake */
+    .glitch-shake {
+        color: #d10000 !important;
+        animation: glitch-shake-anim 0.2s infinite linear !important;
+    }
+
+    /* 2. Static - Corrupted Red Signal */
+    .glitch-static {
+        color: #E54B65 !important;
+        animation: glitch-static-anim 2.4s infinite steps(1) !important;
+    }
+
+    .glitch-static::before,
+    .glitch-static::after {
+        content: none !important;
+    }
+
+    /* 3. Redacted */
+    .glitch-redacted {
+        background-color: #000 !important;
+        color: #000 !important;
+        user-select: none !important;
+        cursor: help !important;
+        transition: all 0.1s ease-in-out !important;
+    }
+
+    .glitch-redacted:hover {
+        background-color: transparent !important;
+        color: inherit !important;
+    }
+
+    /* 4. Focus */
+    .glitch-focus {
+        animation: glitch-focus-anim 2.5s infinite ease-in-out !important;
+    }
+
+    /* 5. Bold */
+    .glitch-bold {
+        font-weight: bold !important;
+    }
+
+    /* 6. Impact */
+    .glitch-impact {
+        display: block !important;
+        font-size: 2.5em !important;
+        font-weight: bold !important;
+        text-shadow: 0 0 5px rgba(0,0,0,0.5) !important;
+        margin: 10px 0 !important;
+        text-align: center !important;
+        color: #d10000 !important;
+    }
+
+    /* 7. Shatter */
+    .glitch-shatter {
+        position: relative !important;
+        color: #fff !important;
+        text-shadow: 0 0 2px #000 !important;
+    }
+
+    .glitch-shatter::before,
+    .glitch-shatter::after {
+        content: attr(data-text) !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        background: transparent !important;
+        clip-path: inset(50% 0 0 0);
+    }
+
+    .glitch-shatter::before {
+        text-shadow: -1px 0 #d10000 !important;
+        animation: glitch-shatter-anim1 2s infinite linear alternate-reverse !important;
+    }
+
+    .glitch-shatter::after {
+        text-shadow: 1px 0 #00f0ff !important;
+        animation: glitch-shatter-anim2 2s infinite linear alternate-reverse !important;
+    }
+
+    /* 8. Desync */
+    .glitch-desync {
+        position: relative !important;
+        animation: glitch-desync-anim 0.05s infinite linear !important;
+    }
+
+    .glitch-desync::before {
+        content: '' !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: repeating-linear-gradient(
+            0deg,
+            transparent 0,
+            transparent 1px,
+            #fff 1px,
+            #fff 2px
+        ) !important;
+        opacity: 0.1 !important;
+        pointer-events: none !important;
+        animation: glitch-desync-scanline 0.5s infinite linear !important;
+    }
+
+    /* 9. Chromatic */
+    .glitch-chromatic {
+        position: relative !important;
+        font-weight: bold !important;
+        color: #e0e0e0 !important;
+        animation: glitch-chromatic-main 0.3s infinite linear alternate !important;
+    }
+
+    .glitch-chromatic::before,
+    .glitch-chromatic::after {
+        content: attr(data-text) !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: transparent !important;
+        opacity: 0.8 !important;
+    }
+
+    .glitch-chromatic::before {
+        color: #00f0ff !important;
+        animation: glitch-chromatic-before 0.2s infinite linear reverse !important;
+    }
+
+    .glitch-chromatic::after {
+        color: #ff00de !important;
+        animation: glitch-chromatic-after 0.25s infinite linear reverse !important;
+    }
+
+    /* =========================
+       ANIMATIONS
+       ========================= */
+
+    @keyframes glitch-shake-anim {
+        0%,100% {
+            transform: translate(0,0);
+        }
+        25% {
+            transform: translate(2px,-2px);
+        }
+        50% {
+            transform: translate(-2px,2px);
+        }
+        75% {
+            transform: translate(2px,2px);
+        }
+    }
+
+    /* Static - Corrupted Red Signal */
+    @keyframes glitch-static-anim {
+        0%,100% {
+            transform: none;
+            opacity: 1;
+            text-shadow: none;
+            clip-path: inset(0);
+        }
+        15% {
+            transform: skewX(-12deg);
+            text-shadow:
+                3px 0 currentColor,
+                -2px 0 currentColor;
+            opacity: 0.8;
+        }
+        20% {
+            transform: translateX(-2px);
+            clip-path: polygon(
+                0 0,
+                100% 0,
+                100% 35%,
+                0 35%,
+                0 48%,
+                100% 48%,
+                100% 100%,
+                0 100%
+            );
+        }
+        25% {
+            transform: none;
+            clip-path: inset(0);
+            opacity: 1;
+            text-shadow: none;
+        }
+        65% {
+            transform: skewX(10deg);
+            text-shadow: -3px 1px currentColor;
+            opacity: 0.7;
+        }
+        70% {
+            transform: none;
+            opacity: 1;
+            text-shadow: none;
+        }
+    }
+
+    @keyframes glitch-focus-anim {
+        0%,100% {
+            filter: blur(0);
+            opacity: 1;
+        }
+        50% {
+            filter: blur(3px);
+            opacity: 0.7;
+        }
+    }
+
+    @keyframes glitch-shatter-anim1 {
+        0% {
+            transform: translate(0,0);
+        }
+        50% {
+            transform: translate(2px,-1px);
+        }
+        100% {
+            transform: translate(-1px,1px);
+        }
+    }
+
+    @keyframes glitch-shatter-anim2 {
+        0% {
+            transform: translate(0,0);
+        }
+        50% {
+            transform: translate(-2px,1px);
+        }
+        100% {
+            transform: translate(1px,-1px);
+        }
+    }
+
+    @keyframes glitch-desync-anim {
+        to {
+            transform: translateY(1px);
+        }
+    }
+
+    @keyframes glitch-desync-scanline {
+        to {
+            background-position-y: -10px;
+        }
+    }
+
+    @keyframes glitch-chromatic-main {
+        0% {
+            transform: translate(1px,1px);
+        }
+        100% {
+            transform: translate(-1px,-1px);
+        }
+    }
+
+    @keyframes glitch-chromatic-before {
+        0% {
+            transform: translate(-2px,1px);
+        }
+        100% {
+            transform: translate(2px,-1px);
+        }
+    }
+
+    @keyframes glitch-chromatic-after {
+        0% {
+            transform: translate(1px,-2px);
+        }
+        100% {
+            transform: translate(-1px,2px);
+        }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+        [class*="glitch-"],
+        [class*="glitch-"]::before,
+        [class*="glitch-"]::after {
+            animation: none !important;
+        }
+    }
+</style>
+<header><button id="home">서재</button><strong id="title">괴담 서재</strong><button id="settings">설정</button></header><div id="progress"><div id="bar"></div></div><aside id="panel" hidden><label class="setting">글자 크기 <input id="size" type="range" min="13" max="30" value="17"></label><label class="setting">줄 간격 <input id="line" type="range" min="1.4" max="2.8" step=".1" value="1.9"></label><label class="setting"><input id="light" type="checkbox"> 밝은 테마</label><label class="setting"><input id="images" type="checkbox" checked> 이미지 표시</label><label class="setting"><input id="effects" type="checkbox" checked> 공포 효과 표시</label><label class="setting"><input id="choices" type="checkbox"> 선택지 표시</label><label class="setting"><input id="states" type="checkbox"> 상태창 표시</label><button id="export">본문 TXT 저장</button></aside><main id="library"><h1>내 서재</h1><p>파일은 기기 안에서만 처리됩니다.</p><div class="tools"><label class="pick">＋ JSONL<input id="logs" type="file" accept=".jsonl,.json" multiple></label><label class="pick">＋ 이미지 / ZIP<input id="assets" type="file" accept="image/*,.zip" multiple></label></div><p id="status" role="status"></p><div id="books"></div><small>원본 파일은 별도로 보관하세요. 브라우저 저장 데이터는 삭제될 수 있습니다.</small></main><main id="reader" hidden><article id="story"></article></main><script>
+const $=id=>document.getElementById(id);let db,current=null,urls=[],prefs={};const key=s=>s.split(/[\\/]/).pop().normalize('NFC').toLowerCase();
+function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}function store(n,m='readonly'){return db.transaction(n,m).objectStore(n)}async function put(n,v){let t=db.transaction(n,'readwrite');t.objectStore(n).put(v);await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}async function init(){let r=indexedDB.open('ghost-library-v1',1);r.onupgradeneeded=()=>{for(let n of ['books','assets'])r.result.createObjectStore(n,{keyPath:'id'})};db=await request(r);await list();$('status').textContent=(await request(store('assets').count()))+'개 이미지 등록됨'}
+async function list(){let b=$('books');b.replaceChildren();for(let x of await request(store('books').getAll())){let row=document.createElement('div');row.className='book';let open=document.createElement('button');open.textContent=x.name+' · '+x.messages.length+'개 장면';open.onclick=()=>read(x);let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{if(confirm('서재에서 삭제할까요?')){await request(store('books','readwrite').delete(x.id));list()}};row.append(open,del);b.append(row)}}
+$('logs').onchange=async e=>{try{for(let f of e.target.files){let messages=[],bad=0;for(let l of (await f.text()).split(/\r?\n/)){if(!l.trim())continue;try{let x=JSON.parse(l.replace(/^\uFEFF/,''));if(typeof x.mes==='string'&&x.mes.trim())messages.push(x.mes)}catch{bad++}}if(!messages.length)throw Error('본문 없음: '+f.name);await put('books',{id:crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random()+'',name:f.name.replace(/\.jsonl?$/i,''),messages});$('status').textContent=f.name+' 등록 완료'+(bad?' / 읽지 못한 줄 '+bad:'')}await list()}catch(e){$('status').textContent=e.message}e.target.value=''};
+// ZIP central directory, stored or raw deflate; no external dependencies.
+async function unzip(f){let a=await f.arrayBuffer(),v=new DataView(a),u=new Uint8Array(a),end=-1;for(let i=a.byteLength-22;i>=Math.max(0,a.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){end=i;break}if(end<0)throw Error('ZIP 형식을 읽을 수 없습니다');let p=v.getUint32(end+16,true),count=v.getUint16(end+10,true);for(let i=0;i<count;i++){if(v.getUint32(p,true)!==0x02014b50)throw Error('지원하지 않는 ZIP');let method=v.getUint16(p+10,true),flags=v.getUint16(p+8,true),len=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),ex=v.getUint16(p+30,true),co=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=new TextDecoder().decode(u.slice(p+46,p+46+nl));p+=46+nl+ex+co;if(!/\.(png|jpe?g|gif|webp|avif)$/i.test(name)||name.includes('__MACOSX'))continue;if(flags&1)throw Error('암호 ZIP 미지원');let start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=u.slice(start,start+len);if(method===8)data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(method!==0)throw Error('지원하지 않는 압축 방식');await saveAsset(name,data)}}
+async function saveAsset(name,data){let ext=name.split('.').pop().toLowerCase(),type='image/'+(ext==='jpg'?'jpeg':ext);await put('assets',{id:key(name),blob:new Blob([data],{type})})}
+$('assets').onchange=async e=>{try{for(let f of e.target.files){$('status').textContent=f.name+' 등록 중';if(/\.zip$/i.test(f.name))await unzip(f);else await saveAsset(f.name,f)}$('status').textContent=(await request(store('assets').count()))+'개 이미지 등록 완료'}catch(e){$('status').textContent='일부 등록 실패: '+e.message+' (ZIP을 풀고 이미지 직접 선택 가능)'}e.target.value=''};
+function clean(s){for(let tag of ['choices','affiliation','danger','relationships','threads','details','summary']){if(tag==='choices'&&$('choices').checked)continue;if(['relationships','threads','details','summary'].includes(tag)&&$('states').checked)continue;s=s.replace(new RegExp('<'+tag+'\\b[^>]*>[\\s\\S]*?<\\/'+tag+'>','gi'),'')}return s.replace(/§§/g,'').replace(/<\/?prose>/gi,'').trim()}
+function render(s){let frag=document.createDocumentFragment(),stack=[frag],re=/(\{\{img::([^}]+)\}\}|<span\b[^>]*>|<\/span>|<\/?(?:choices|relationships|threads|details|summary)>|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*)/gi,last=0;for(let m of s.matchAll(re)){let parent=stack.at(-1);parent.append(document.createTextNode(s.slice(last,m.index)));last=m.index+m[0].length;if(m[2]){let el=document.createElement('span');el.className='asset';el.dataset.file=key(m[2]);parent.append(el)}else if(/^<span/i.test(m[0])){let el=document.createElement('span'),cl=m[0].match(/class=["'](glitch-[\w-]+)["']/i),dt=m[0].match(/data-text=["']([^"']*)["']/i);if(cl)el.className=cl[1];if(dt)el.dataset.text=dt[1];el.onclick=()=>el.classList.toggle('reveal');parent.append(el);stack.push(el)}else if(/^<\/span/i.test(m[0])){if(stack.length>1)stack.pop()}else if(m[3]||m[4]){let el=document.createElement(m[3]?'strong':'em');el.textContent=m[3]||m[4];parent.append(el)}}stack.at(-1).append(document.createTextNode(s.slice(last)));return frag}
+async function read(b,restore=true){current=b;urls.forEach(URL.revokeObjectURL);urls=[];$('library').hidden=true;$('reader').hidden=false;$('title').textContent=b.name;$('story').replaceChildren();for(let s of b.messages){let el=document.createElement('section');el.className='msg';el.append(render(clean(s)));$('story').append(el)}let cache=new Map();for(let el of $('story').querySelectorAll('.asset')){let k=el.dataset.file;if(!cache.has(k)){let a=await request(store('assets').get(k));let url=a?URL.createObjectURL(a.blob):null;if(url)urls.push(url);cache.set(k,url)}if(cache.get(k)){let im=document.createElement('img');im.src=cache.get(k);im.loading='lazy';im.alt=k;el.append(im)}else el.hidden=true}for(let el of $('story').querySelectorAll('.glitch-shatter,.glitch-chromatic'))if(!el.dataset.text)el.dataset.text=el.textContent;if(restore)window.scrollTo(0,Number(localStorage.getItem('pos:'+b.id)||0))}
+function save(){if(current)localStorage.setItem('pos:'+current.id,String(scrollY))}window.addEventListener('scroll',()=>{if(current){save();$('bar').style.width=Math.min(100,100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'}},{passive:true});$('home').onclick=()=>{save();current=null;$('reader').hidden=true;$('library').hidden=false;$('title').textContent='괴담 서재';$('bar').style.width='0';scrollTo(0,0)};$('settings').onclick=()=>$('panel').hidden=!$('panel').hidden;
+function apply(){document.body.classList.toggle('light',$('light').checked);document.body.classList.toggle('noimg',!$('images').checked);document.body.classList.toggle('noeffects',!$('effects').checked);$('story').style.fontSize=$('size').value+'px';$('story').style.lineHeight=$('line').value;for(let k of ['light','images','effects','choices','states','size','line'])prefs[k]=$(k).type==='checkbox'?$(k).checked:$(k).value;localStorage.setItem('prefs',JSON.stringify(prefs))}try{prefs=JSON.parse(localStorage.getItem('prefs')||'{}');for(let k in prefs)if($(k))$(k)[$(k).type==='checkbox'?'checked':'value']=prefs[k]}catch{}for(let k of ['light','images','effects','choices','states','size','line'])$(k).oninput=()=>{apply();if(current&&['choices','states'].includes(k))read(current,false)};apply();$('export').onclick=()=>{if(!current)return alert('작품을 먼저 열어 주세요');let text=current.messages.map(s=>clean(s).replace(/\{\{img::[^}]+\}\}/g,'').replace(/<\/?span\b[^>]*>/gi,'')).join('\n\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=current.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};init().catch(e=>$('status').textContent='저장소를 열 수 없습니다: '+e.message);
+</script></html>
