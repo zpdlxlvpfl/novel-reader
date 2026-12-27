@@ -297,10 +297,31 @@ article details{border:1px solid #8885;border-radius:10px;padding:12px;margin:1e
         }
     }
 </style>
-<style>header{gap:4px}header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{padding:9px;flex-shrink:0}#panel,#findbar{position:fixed;top:var(--head,65px);left:8px;right:8px;z-index:10;background:var(--panel);box-shadow:0 6px 24px #0008}#panel{max-height:calc(100dvh - var(--head,65px) - 12px);overflow:auto}#findbar{display:flex;gap:4px;align-items:center;padding:8px;border-radius:8px}#query{flex:1;min-width:0;font-size:16px;padding:8px;color:inherit;background:var(--bg);border:1px solid #8886}#findbar button{padding:8px}#count{font-size:12px;white-space:nowrap}mark.novel-find{background:#ffe16a;color:#171719}mark.novel-active{background:#ff922b;color:#171719}</style><header><button id="home">서재</button><strong id="title">괴담 서재</strong><button id="first" hidden>처음</button><button id="find" hidden>찾기</button><button id="settings">설정</button></header><div id="progress"><div id="bar"></div></div><div id="findbar" hidden><input id="query" type="search" placeholder="글자 찾기" aria-label="글자 찾기"><span id="count" role="status">0 / 0</span><button id="prev" aria-label="이전">↑</button><button id="next" aria-label="다음">↓</button><button id="closefind" aria-label="닫기">×</button></div><aside id="panel" hidden><button id="closepanel">설정 닫기</button><label class="setting">글자 크기 <input id="size" type="range" min="13" max="30" value="17"></label><label class="setting">줄 간격 <input id="line" type="range" min="1.4" max="2.8" step=".1" value="1.9"></label><label class="setting"><input id="light" type="checkbox"> 밝은 테마</label><label class="setting"><input id="images" type="checkbox" checked> 이미지 표시</label><label class="setting"><input id="effects" type="checkbox" checked> 공포 효과 표시</label><label class="setting"><input id="choices" type="checkbox"> 선택지 표시</label><label class="setting">태그 없는 선택지 <select id="numbered"><option value="auto">자동 감지</option><option value="all">끝 번호 목록 모두 숨김</option><option value="off">그대로 표시</option></select></label><label class="setting"><input id="states" type="checkbox"> 상태창 표시</label><label class="setting">외전 표시 <select id="extras"><option value="hide">숨기기</option><option value="fold">접어서 표시</option><option value="open">항상 펼치기</option></select></label><label class="setting">본문 언어 <select id="language"><option value="translated">번역본 우선</option><option value="original">원문</option></select></label><button id="export">본문 TXT 저장</button></aside><main id="library"><h1>내 서재</h1><p>파일은 기기 안에서만 처리됩니다.</p><div class="tools"><label class="pick">＋ JSONL<input id="logs" type="file" multiple></label><label class="pick">＋ 이미지 / ZIP<input id="assets" type="file" accept="image/*,.zip" multiple></label></div><p id="status" role="status"></p><div id="books"></div><small>원본 파일은 별도로 보관하세요. 브라우저 저장 데이터는 삭제될 수 있습니다.</small></main><main id="reader" hidden><article id="story"></article></main><script>
+<style>header{gap:4px}header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{padding:9px;flex-shrink:0}#panel,#findbar{position:fixed;top:var(--head,65px);left:8px;right:8px;z-index:10;background:var(--panel);box-shadow:0 6px 24px #0008}#panel{max-height:calc(100dvh - var(--head,65px) - 12px);overflow:auto}#findbar{display:flex;gap:4px;align-items:center;padding:8px;border-radius:8px}#query{flex:1;min-width:0;font-size:16px;padding:8px;color:inherit;background:var(--bg);border:1px solid #8886}#findbar button{padding:8px}#count{font-size:12px;white-space:nowrap}mark.novel-find{background:#ffe16a;color:#171719}mark.novel-active{background:#ff922b;color:#171719}
+#storage{border-block:1px solid #8884;padding:16px 0;margin:18px 0;line-height:1.5}
+#storage p{margin:6px 0 12px;font-size:14px;overflow-wrap:anywhere}
+#storage p:empty{display:none}
+#storage small{display:block;margin-top:10px}
+#storage button{font-size:14px;padding:10px}
+#storage button:disabled,.pick:has(:disabled){opacity:.55}
+#download{display:inline-block;padding:12px;border-radius:9px;background:var(--fg);color:var(--bg);font-weight:bold}
+</style><header><button id="home">서재</button><strong id="title">괴담 서재</strong><button id="first" hidden>처음</button><button id="find" hidden>찾기</button><button id="settings">설정</button></header><div id="progress"><div id="bar"></div></div><div id="findbar" hidden><input id="query" type="search" placeholder="글자 찾기" aria-label="글자 찾기"><span id="count" role="status">0 / 0</span><button id="prev" aria-label="이전">↑</button><button id="next" aria-label="다음">↓</button><button id="closefind" aria-label="닫기">×</button></div><aside id="panel" hidden><button id="closepanel">설정 닫기</button><label class="setting">글자 크기 <input id="size" type="range" min="13" max="30" value="17"></label><label class="setting">줄 간격 <input id="line" type="range" min="1.4" max="2.8" step=".1" value="1.9"></label><label class="setting"><input id="light" type="checkbox"> 밝은 테마</label><label class="setting"><input id="images" type="checkbox" checked> 이미지 표시</label><label class="setting"><input id="effects" type="checkbox" checked> 공포 효과 표시</label><label class="setting"><input id="choices" type="checkbox"> 선택지 표시</label><label class="setting">태그 없는 선택지 <select id="numbered"><option value="auto">자동 감지</option><option value="all">끝 번호 목록 모두 숨김</option><option value="off">그대로 표시</option></select></label><label class="setting"><input id="states" type="checkbox"> 상태창 표시</label><label class="setting">외전 표시 <select id="extras"><option value="hide">숨기기</option><option value="fold">접어서 표시</option><option value="open">항상 펼치기</option></select></label><label class="setting">본문 언어 <select id="language"><option value="translated">번역본 우선</option><option value="original">원문</option></select></label><button id="export">본문 TXT 저장</button></aside><main id="library"><h1>내 서재</h1><p>파일은 기기 안에서만 처리됩니다.</p><div class="tools"><label class="pick">＋ JSONL<input id="logs" type="file" multiple></label><label class="pick">＋ 이미지 / ZIP<input id="assets" type="file" accept="image/*,.zip" multiple></label></div><p id="status" role="status"></p><section id="storage">
+<strong>서재 보관</strong>
+<p id="usage">저장 공간 확인 중…</p>
+<div class="tools">
+<button id="persist" disabled>영구 저장 요청</button>
+<button id="backup" disabled>전체 백업</button>
+<button id="recover" disabled>복원</button>
+<input type="file" id="archive">
+</div>
+<p id="notice" role="status"></p>
+<a id="download" hidden></a>
+<small>백업에는 작품, 이미지, 읽던 위치와 설정이 담겨요. 암호화되지 않으니 개인 폴더에 보관하세요. 브라우저 데이터를 지우면 영구 저장을 허용해도 서재가 사라져요.</small>
+</section>
+<div id="books"></div></main><main id="reader" hidden><article id="story"></article></main><script>
 const $=id=>document.getElementById(id);let db,current=null,urls=[],prefs={};const key=s=>s.split(/[\\/]/).pop().normalize('NFC').toLowerCase();
 function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}function store(n,m='readonly'){return db.transaction(n,m).objectStore(n)}async function put(n,v){let t=db.transaction(n,'readwrite');t.objectStore(n).put(v);await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}async function init(){let r=indexedDB.open('ghost-library-v1',1);r.onupgradeneeded=()=>{for(let n of ['books','assets'])r.result.createObjectStore(n,{keyPath:'id'})};db=await request(r);await list();$('status').textContent=(await request(store('assets').count()))+'개 이미지 등록됨'}
-async function list(){let b=$('books');b.replaceChildren();for(let x of await request(store('books').getAll())){let row=document.createElement('div');row.className='book';let open=document.createElement('button');open.textContent=x.name+' · '+x.messages.length+'개 장면'+(saved(x).index>0||saved(x).pixel>0?' · 이어 읽기':'');open.onclick=()=>read(x);let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{if(confirm('서재에서 삭제할까요?')){await request(store('books','readwrite').delete(x.id));list()}};let rename=document.createElement('button');rename.textContent='이름 변경';rename.onclick=async()=>{let value=prompt('새 작품 제목을 입력하세요',x.name);if(value===null)return;let name=value.trim();if(!name){alert('제목을 입력해 주세요.');return}if(name===x.name)return;rename.disabled=true;try{await put('books',{...x,name});$('status').textContent='작품 이름 변경 완료';await list()}catch(e){$('status').textContent='이름 변경 실패: '+e.message;rename.disabled=false}};row.append(open,rename,del);b.append(row)}}
+async function list(){let b=$('books');b.replaceChildren();for(let x of await request(store('books').getAll())){let row=document.createElement('div');row.className='book';let open=document.createElement('button');open.textContent=x.name+' · '+x.messages.length+'개 장면'+(saved(x).index>0||saved(x).pixel>0?' · 이어 읽기':'');open.onclick=()=>read(x);let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{if(confirm('서재에서 삭제할까요?')){await request(store('books','readwrite').delete(x.id));discardLink();refreshStorage();list()}};let rename=document.createElement('button');rename.textContent='이름 변경';rename.onclick=async()=>{let value=prompt('새 작품 제목을 입력하세요',x.name);if(value===null)return;let name=value.trim();if(!name){alert('제목을 입력해 주세요.');return}if(name===x.name)return;rename.disabled=true;try{await put('books',{...x,name});$('status').textContent='작품 이름 변경 완료';await list()}catch(e){$('status').textContent='이름 변경 실패: '+e.message;rename.disabled=false}};row.append(open,rename,del);b.append(row)}}
 $('logs').onchange=async e=>{try{for(let f of e.target.files){let messages=[],bad=0;for(let l of (await f.text()).split(/\r?\n/)){if(!l.trim())continue;try{let x=JSON.parse(l.replace(/^\uFEFF/,''));if(typeof x.mes==='string'&&x.mes.trim())messages.push({isUser:x.is_user===true,original:typeof x.extra?.original_text_for_translation==='string'&&x.extra.original_text_for_translation.trim()?x.extra.original_text_for_translation:x.mes,translated:typeof x.extra?.display_text==='string'?x.extra.display_text:''})}catch{bad++}}if(!messages.length)throw Error('본문 없음: '+f.name);await put('books',{id:crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random()+'',name:f.name.replace(/\.jsonl?$/i,''),messages});$('status').textContent=f.name+' 등록 완료'+(bad?' / 읽지 못한 줄 '+bad:'')}await list()}catch(e){$('status').textContent=e.message}e.target.value=''};
 // ZIP central directory, stored or raw deflate; no external dependencies.
 async function unzip(f){let a=await f.arrayBuffer(),v=new DataView(a),u=new Uint8Array(a),end=-1;for(let i=a.byteLength-22;i>=Math.max(0,a.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){end=i;break}if(end<0)throw Error('ZIP 형식을 읽을 수 없습니다');let p=v.getUint32(end+16,true),count=v.getUint16(end+10,true);for(let i=0;i<count;i++){if(v.getUint32(p,true)!==0x02014b50)throw Error('지원하지 않는 ZIP');let method=v.getUint16(p+10,true),flags=v.getUint16(p+8,true),len=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),ex=v.getUint16(p+30,true),co=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=new TextDecoder().decode(u.slice(p+46,p+46+nl));p+=46+nl+ex+co;if(!/\.(png|jpe?g|gif|webp|avif)$/i.test(name)||name.includes('__MACOSX'))continue;if(flags&1)throw Error('암호 ZIP 미지원');let start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=u.slice(start,start+len);if(method===8)data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(method!==0)throw Error('지원하지 않는 압축 방식');await saveAsset(name,data)}}
@@ -363,9 +384,207 @@ let restoring=false, generation=0;
 function position(){let nodes=$('story').children,y=$('home').getBoundingClientRect().bottom+12,lo=0,hi=nodes.length;while(lo<hi){let m=(lo+hi)>>1;if(nodes[m].getBoundingClientRect().bottom<=y)lo=m+1;else hi=m}let n=nodes[Math.min(lo,nodes.length-1)];if(!n)return null;let r=n.getBoundingClientRect();return {index:Math.min(lo,nodes.length-1),fraction:Math.max(0,Math.min(1,(y-r.top)/Math.max(1,r.height))),pixel:scrollY}}
 function saved(b){try{return JSON.parse(localStorage.getItem('anchor:'+b.id))||{pixel:Number(localStorage.getItem('pos:'+b.id)||0)}}catch{return {pixel:0}}}
 function jump(p){let n=$('story').children[p.index];if(n){let r=n.getBoundingClientRect();scrollTo(0,scrollY+r.top+r.height*p.fraction-$('home').getBoundingClientRect().bottom-12)}else scrollTo(0,p.pixel||0)}
-async function read(b,restore=true){let target=restore?saved(b):position()||saved(b),token=++generation;restoring=true;current=b;clearFind();$("first").hidden=false;$("find").hidden=false;urls.forEach(URL.revokeObjectURL);urls=[];$('library').hidden=true;$('reader').hidden=false;$('title').textContent=b.name;$('story').replaceChildren();for(let s of b.messages){let el=document.createElement('section');el.className='msg';el.append(render(clean(messageText(s),s.isUser)));$('story').append(el)}let cache=new Map();for(let el of $('story').querySelectorAll('.asset')){let k=el.dataset.file;if(!cache.has(k)){let a=await request(store('assets').get(k));if(token!==generation)return;let url=a?URL.createObjectURL(a.blob):null;if(url)urls.push(url);cache.set(k,url)}if(cache.get(k)){let im=document.createElement('img');im.alt=k;im.src=cache.get(k);el.append(im);await new Promise(ok=>{if(im.complete)return ok();im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true});setTimeout(ok,1500)});if(token!==generation)return;if(im.naturalWidth){im.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;im.style.width='min(100%, '+Math.min(400,im.naturalWidth,800*im.naturalWidth/im.naturalHeight)+'px)';im.style.height='auto'}}else el.hidden=true}for(let el of $('story').querySelectorAll('.glitch-shatter,.glitch-chromatic'))if(!el.dataset.text)el.dataset.text=el.textContent;if(token!==generation)return;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;if(resetGeneration===token)scrollTo(0,0);else jump(target);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;restoring=false;save();if(!$("findbar").hidden)searchStory(false)}
+async function read(b,restore=true){discardLink();let target=restore?saved(b):position()||saved(b),token=++generation;restoring=true;current=b;clearFind();$("first").hidden=false;$("find").hidden=false;urls.forEach(URL.revokeObjectURL);urls=[];$('library').hidden=true;$('reader').hidden=false;$('title').textContent=b.name;$('story').replaceChildren();for(let s of b.messages){let el=document.createElement('section');el.className='msg';el.append(render(clean(messageText(s),s.isUser)));$('story').append(el)}let cache=new Map();for(let el of $('story').querySelectorAll('.asset')){let k=el.dataset.file;if(!cache.has(k)){let a=await request(store('assets').get(k));if(token!==generation)return;let url=a?URL.createObjectURL(a.blob):null;if(url)urls.push(url);cache.set(k,url)}if(cache.get(k)){let im=document.createElement('img');im.alt=k;im.src=cache.get(k);el.append(im);await new Promise(ok=>{if(im.complete)return ok();im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true});setTimeout(ok,1500)});if(token!==generation)return;if(im.naturalWidth){im.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;im.style.width='min(100%, '+Math.min(400,im.naturalWidth,800*im.naturalWidth/im.naturalHeight)+'px)';im.style.height='auto'}}else el.hidden=true}for(let el of $('story').querySelectorAll('.glitch-shatter,.glitch-chromatic'))if(!el.dataset.text)el.dataset.text=el.textContent;if(token!==generation)return;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;if(resetGeneration===token)scrollTo(0,0);else jump(target);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;restoring=false;save();if(!$("findbar").hidden)searchStory(false)}
 function save(){if(current&&!restoring){try{let p=position();if(p)localStorage.setItem('anchor:'+current.id,JSON.stringify(p));localStorage.setItem('pos:'+current.id,String(scrollY))}catch{}}}window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('scroll',()=>{if(current){save();$('bar').style.width=Math.min(100,100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'}},{passive:true});$('home').onclick=()=>{save();generation++;restoring=false;current=null;closeFind();$("panel").hidden=true;$("first").hidden=true;$("find").hidden=true;$('reader').hidden=true;$('library').hidden=false;$('title').textContent='괴담 서재';list();$('bar').style.width='0';scrollTo(0,0)};$('settings').onclick=()=>{closeFind();measureHead();$('panel').hidden=!$('panel').hidden};
-function apply(){$('numbered').disabled=$('choices').checked;document.body.classList.toggle('light',$('light').checked);document.body.classList.toggle('noimg',!$('images').checked);document.body.classList.toggle('noeffects',!$('effects').checked);$('story').style.fontSize=$('size').value+'px';$('story').style.lineHeight=$('line').value;for(let k of ['light','images','effects','choices','numbered','states','extras','language','size','line'])prefs[k]=$(k).type==='checkbox'?$(k).checked:$(k).value;localStorage.setItem('prefs',JSON.stringify(prefs))}try{prefs=JSON.parse(localStorage.getItem('prefs')||'{}');for(let k in prefs)if($(k))$(k)[$(k).type==='checkbox'?'checked':'value']=prefs[k]}catch{}for(let k of ['light','images','effects','choices','numbered','states','extras','language','size','line'])$(k).oninput=()=>{apply();if(current&&['choices','numbered','states','extras','language'].includes(k))read(current,false)};apply();$('export').onclick=()=>{if(!current)return alert('작품을 먼저 열어 주세요');let text=current.messages.map(s=>clean(messageText(s),s.isUser).replace(/\{\{img::[^}]+\}\}/g,'').replace(/<summary\b[^>]*>[\s\S]*?<\/summary>/gi,'').replace(/<\/?(?:span|details)\b[^>]*>/gi,'')).join('\n\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=current.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};init().catch(e=>$('status').textContent='저장소를 열 수 없습니다: '+e.message);
+const prefKeys = ['light','images','effects','choices','numbered','states','extras','language','size','line'];
+function loadPrefs(values) {
+    for (const k of prefKeys) {
+        const el = $(k), v = values?.[k];
+        if (el.type === 'checkbox') {
+            if (typeof v === 'boolean') el.checked = v;
+        } else if (typeof v === 'string' && (el.type === 'range'
+            ? Number(v) >= Number(el.min) && Number(v) <= Number(el.max)
+            : Array.from(el.options).some(o => o.value === v))) el.value = v;
+    }
+}
+
+function sizeLabel(bytes) {
+    const units = ['B','KB','MB','GB','TB'];
+    let i = 0;
+    while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+    return Number(bytes.toFixed(2)) + ' ' + units[i];
+}
+const storageAPI = navigator.storage;
+const notify = text => $('notice').textContent = text;
+async function refreshStorage() {
+    const [estimate, persistent] = await Promise.all([
+        storageAPI?.estimate?.().catch(() => null),
+        storageAPI?.persisted?.().catch(() => null)
+    ]);
+    let usage = '용량 확인 불가';
+    if (Number.isFinite(estimate?.usage)) {
+        usage = '사이트 사용량 약 ' + sizeLabel(estimate.usage);
+        if (estimate.quota) usage += ' / ' + sizeLabel(estimate.quota);
+    }
+    $('usage').textContent = usage + ' · ' + (persistent ? '영구 저장 허용됨'
+        : persistent === false ? '일반 저장' : '저장 방식 확인 불가');
+    $('persist').disabled = !!persistent || !storageAPI?.persist;
+    $('persist').textContent = persistent ? '영구 저장 중' : storageAPI?.persist ? '영구 저장 요청' : '영구 저장 미지원';
+}
+$('persist').onclick = async () => {
+    try {
+        const granted = await storageAPI.persist();
+        notify(granted ? '영구 저장이 허용됐어요.' : '브라우저가 요청을 허용하지 않았어요. 전체 백업을 따로 저장하세요.');
+    } catch { notify('영구 저장 요청에 실패했어요. 전체 백업을 따로 저장하세요.'); }
+    await refreshStorage();
+};
+
+// File layout: magic, little-endian metadata length, SHA-256, JSON, then raw images.
+// Hash one image at a time to avoid loading the entire collection into memory.
+const magic = 'GHOST01\n', headerSize = 44;
+async function digest(blob) {
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+}
+function hex(bytes) {
+    return Array.from(bytes, n => n.toString(16).padStart(2,'0')).join('');
+}
+async function pack(books, images) {
+    const assets = [], blobs = [];
+    for (const {id,blob} of images) {
+        notify('이미지 백업 준비 중 ' + (assets.length+1) + ' / ' + images.length);
+        assets.push({id, type:blob.type, size:blob.size, hash:hex(await digest(blob))});
+        blobs.push(blob);
+    }
+    const metadata = new Blob([JSON.stringify({
+        books, assets, prefs, positions:books.map(saved)
+    })]);
+    if (metadata.size > 0xffffffff) throw Error('작품 데이터가 너무 커요.');
+    const length = new DataView(new ArrayBuffer(4));
+    length.setUint32(0, metadata.size, true);
+    return new Blob([magic,length,await digest(metadata),metadata,...blobs], {type:'application/octet-stream'});
+}
+function check(ok) {
+    if (!ok) throw Error('서재 백업 파일이 아니거나 파일이 손상됐어요.');
+}
+function validMessage(m) {
+    return typeof m === 'string' || (typeof m?.original === 'string' &&
+        (m.translated == null || typeof m.translated === 'string'));
+}
+async function unpack(file) {
+    check(file.size >= headerSize && await file.slice(0,8).text() === magic);
+    const header = await file.slice(8,headerSize).arrayBuffer();
+    let offset = headerSize + new DataView(header).getUint32(0,true);
+    check(offset <= file.size);
+    const data = file.slice(headerSize,offset);
+    check(hex(await digest(data)) === hex(new Uint8Array(header,4)));
+    const {books,assets,positions,prefs:settings} = JSON.parse(await data.text());
+    check(Array.isArray(books) && Array.isArray(assets) && Array.isArray(positions) &&
+        books.length === positions.length && settings && typeof settings === 'object');
+    for (const rows of [books,assets]) {
+        const ids = new Set();
+        for (const row of rows) {
+            check(typeof row?.id === 'string' && row.id && !ids.has(row.id));
+            ids.add(row.id);
+        }
+    }
+    books.forEach((book,i) => {
+        check(typeof book.name === 'string' && Array.isArray(book.messages) && book.messages.every(validMessage));
+        const p = positions[i];
+        check(Number.isFinite(p?.pixel) && (p.index == null ||
+            (Number.isInteger(p.index) && p.index >= 0 && Number.isFinite(p.fraction))));
+    });
+    const images = [];
+    for (const {id,type,size,hash} of assets) {
+        check(typeof type === 'string' && Number.isSafeInteger(size) && size >= 0 && offset + size <= file.size);
+        notify('이미지 확인 중 ' + (images.length+1) + ' / ' + assets.length);
+        const blob = file.slice(offset,offset+size,type);
+        check(hex(await digest(blob)) === hash);
+        images.push({id,blob});
+        offset += size;
+    }
+    check(offset === file.size);
+    return {books,images,positions,settings};
+}
+
+// Check keys and insert in one transaction, so a failed import rolls back both stores.
+function mergeLibrary(books, images) {
+    return new Promise((resolve,reject) => {
+        const tx = db.transaction(['books','assets'],'readwrite');
+        const added = new Set();
+        let count = 0;
+        tx.oncomplete = () => resolve({added,count});
+        tx.onabort = () => reject(tx.error || Error('복원이 중단됐어요.'));
+        for (const [name,rows] of [['books',books],['assets',images]]) {
+            const target = tx.objectStore(name);
+            for (const row of rows) {
+                const lookup = target.getKey(row.id);
+                lookup.onsuccess = () => {
+                    if (lookup.result !== undefined) return;
+                    target.add(row);
+                    if (name === 'books') added.add(row.id);
+                    else count++;
+                };
+            }
+        }
+    });
+}
+async function restoreFile(file) {
+    const {books,images,positions,settings} = await unpack(file);
+    if (!confirm('작품 '+books.length+'개와 이미지 '+images.length+'개를 복원할까요?\n같은 ID의 작품과 읽던 위치, 같은 파일명의 이미지는 기존 내용을 유지합니다.')) {
+        notify('복원을 취소했어요.');
+        return;
+    }
+    const useSettings = confirm('읽기 설정도 백업 당시로 바꿀까요?\n취소하면 현재 설정을 유지하고 서재만 복원합니다.');
+    notify('서재에 저장 중…');
+    const {added,count} = await mergeLibrary(books,images);
+    let result = '작품 '+added.size+'개 · 이미지 '+count+'개 추가 · 중복 '+(books.length+images.length-added.size-count)+'개 건너뜀';
+    try {
+        books.forEach(({id},i) => {
+            if (added.has(id)) localStorage.setItem('anchor:'+id,JSON.stringify(positions[i]));
+        });
+        if (useSettings) { loadPrefs(settings); apply(); }
+    } catch { result += ' · 읽던 위치나 설정 일부를 저장하지 못했어요.'; }
+    try { await list(); $('status').textContent=(await request(store('assets').count()))+'개 이미지 등록됨'; }
+    catch { result += ' · 목록을 새로고침해 주세요.'; }
+    notify(result);
+}
+function discardLink() {
+    const link = $('download');
+    if (link.href) { URL.revokeObjectURL(link.href); notify(''); }
+    link.removeAttribute('href');
+    link.hidden = true;
+}
+async function backupLibrary() {
+    const tx = db.transaction(['books','assets'],'readonly');
+    const [books,images] = await Promise.all(['books','assets'].map(n=>request(tx.objectStore(n).getAll())));
+    const blob = await pack(books,images);
+    const link = $('download');
+    link.download = 'ghost-library-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.ghost';
+    link.href = URL.createObjectURL(blob);
+    link.textContent = '백업 파일 저장 ('+sizeLabel(blob.size)+')';
+    link.hidden = false;
+    notify('작품 '+books.length+'개 · 이미지 '+images.length+'개 준비 완료. 아래 링크를 눌러 파일 앱에 저장하세요.');
+}
+async function libraryTask(task) {
+    discardLink();
+    notify('준비 중…');
+    for (const id of ['logs','assets','backup','recover','archive']) $(id).disabled = true;
+    $('books').inert = true;
+    try { await task(); }
+    catch (e) { notify(e.name === 'QuotaExceededError' ? '저장 공간이 부족해 복원하지 못했어요.' : '작업 실패 · '+e.message); }
+    finally {
+        $('books').inert = false;
+        for (const id of ['logs','assets','backup','recover','archive']) $(id).disabled = false;
+        refreshStorage();
+    }
+}
+function setupStorage() {
+    for (const id of ['logs','assets']) {
+        const register = $(id).onchange;
+        $(id).onchange = e => libraryTask(() => { notify(''); return register(e); });
+    }
+    $('backup').disabled = $('recover').disabled = false;
+    $('backup').onclick = () => libraryTask(backupLibrary);
+    $('recover').onclick = () => $('archive').click();
+    $('archive').onchange = e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (file) libraryTask(() => restoreFile(file));
+    };
+    refreshStorage();
+}
+
+function apply(){$('numbered').disabled=$('choices').checked;document.body.classList.toggle('light',$('light').checked);document.body.classList.toggle('noimg',!$('images').checked);document.body.classList.toggle('noeffects',!$('effects').checked);$('story').style.fontSize=$('size').value+'px';$('story').style.lineHeight=$('line').value;for(let k of prefKeys)prefs[k]=$(k).type==='checkbox'?$(k).checked:$(k).value;localStorage.setItem('prefs',JSON.stringify(prefs)) }try{loadPrefs(JSON.parse(localStorage.getItem('prefs')||'{}'))}catch{}for(let k of prefKeys)$(k).oninput=()=>{discardLink();apply();if(current&&['choices','numbered','states','extras','language'].includes(k))read(current,false)};apply();$('export').onclick=()=>{if(!current)return alert('작품을 먼저 열어 주세요');let text=current.messages.map(s=>clean(messageText(s),s.isUser).replace(/\{\{img::[^}]+\}\}/g,'').replace(/<summary\b[^>]*>[\s\S]*?<\/summary>/gi,'').replace(/<\/?(?:span|details)\b[^>]*>/gi,'')).join('\n\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=current.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};init().then(setupStorage).catch(e=>$('status').textContent='저장소를 열 수 없습니다: '+e.message);
 
 let hits=[],active=-1,resetGeneration=-1;
 function measureHead(){document.documentElement.style.setProperty('--head',document.querySelector('header').getBoundingClientRect().bottom+'px')}
