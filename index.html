@@ -308,7 +308,16 @@ article details{border:1px solid #8885;border-radius:10px;padding:12px;margin:1e
 .folderPicker{display:flex;align-items:center;gap:10px;font-size:14px;margin:-4px 0 20px}
 .folderPicker select{min-width:0;flex:1;max-width:100%;background:var(--panel);color:inherit;font-size:16px;padding:9px;border:1px solid #8886;border-radius:8px}
 #status{overflow-wrap:anywhere}
-</style><header><button id="home">서재</button><strong id="title">괴담 서재</strong><button id="first" hidden>처음</button><button id="find" hidden>찾기</button><button id="settings">설정</button></header><div id="progress"><div id="bar"></div></div><div id="findbar" hidden><input id="query" type="search" placeholder="글자 찾기" aria-label="글자 찾기"><span id="count" role="status">0 / 0</span><button id="prev" aria-label="이전">↑</button><button id="next" aria-label="다음">↓</button><button id="closefind" aria-label="닫기">×</button></div><aside id="panel" hidden><button id="closepanel">설정 닫기</button><label class="setting">글자 크기 <input id="size" type="range" min="13" max="30" value="17"></label><label class="setting">줄 간격 <input id="line" type="range" min="1.4" max="2.8" step=".1" value="1.9"></label><label class="setting"><input id="light" type="checkbox"> 밝은 테마</label><label class="setting"><input id="images" type="checkbox" checked> 이미지 표시</label><label class="setting"><input id="effects" type="checkbox" checked> 공포 효과 표시</label><label class="setting"><input id="choices" type="checkbox"> 선택지 표시</label><label class="setting">태그 없는 선택지 <select id="numbered"><option value="auto">자동 감지</option><option value="all">끝 번호 목록 모두 숨김</option><option value="off">그대로 표시</option></select></label><label class="setting"><input id="states" type="checkbox"> 상태창 표시</label><label class="setting">외전 표시 <select id="extras"><option value="hide">숨기기</option><option value="fold">접어서 표시</option><option value="open">항상 펼치기</option></select></label><label class="setting">본문 언어 <select id="language"><option value="translated">번역본 우선</option><option value="original">원문</option></select></label><button id="export">본문 TXT 저장</button></aside><main id="library"><h1>내 서재</h1><p>파일은 기기 안에서만 처리됩니다. ZIP마다 폴더가 생겨요. 이름이 겹치는 이미지만 작품 아래에서 폴더를 선택하세요.</p><div class="tools"><label class="pick">＋ JSONL<input id="logs" type="file" multiple></label><label class="pick">＋ 이미지 / ZIP<input id="assets" type="file" accept="image/*,.zip" multiple></label></div><p id="status" role="status"></p><section id="storage">
+#importDialog{width:min(440px,calc(100% - 28px));max-height:85dvh;overflow:auto;background:var(--panel);color:var(--fg);border:1px solid #8886;border-radius:14px;padding:20px}
+#importDialog::backdrop{background:#0009}
+#importDialog h2{font-size:20px;margin:0 0 8px}
+#importDialog p{line-height:1.5;overflow-wrap:anywhere}
+#importDialog label{display:block;margin:14px 0;font-size:14px}
+#importDialog select,#importDialog input{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid #8886;border-radius:8px;padding:10px;margin-top:6px}
+#importDialog button{width:100%;margin:5px 0}
+#importNew{background:var(--fg);color:var(--bg);font-weight:bold}
+#importDialog button:disabled{opacity:.5}
+</style><header><button id="home">서재</button><strong id="title">괴담 서재</strong><button id="first" hidden>처음</button><button id="find" hidden>찾기</button><button id="settings">설정</button></header><div id="progress"><div id="bar"></div></div><div id="findbar" hidden><input id="query" type="search" placeholder="글자 찾기" aria-label="글자 찾기"><span id="count" role="status">0 / 0</span><button id="prev" aria-label="이전">↑</button><button id="next" aria-label="다음">↓</button><button id="closefind" aria-label="닫기">×</button></div><aside id="panel" hidden><button id="closepanel">설정 닫기</button><label class="setting">글자 크기 <input id="size" type="range" min="13" max="30" value="17"></label><label class="setting">줄 간격 <input id="line" type="range" min="1.4" max="2.8" step=".1" value="1.9"></label><label class="setting"><input id="light" type="checkbox"> 밝은 테마</label><label class="setting"><input id="images" type="checkbox" checked> 이미지 표시</label><label class="setting"><input id="effects" type="checkbox" checked> 공포 효과 표시</label><label class="setting"><input id="choices" type="checkbox"> 선택지 표시</label><label class="setting">태그 없는 선택지 <select id="numbered"><option value="auto">자동 감지</option><option value="all">끝 번호 목록 모두 숨김</option><option value="off">그대로 표시</option></select></label><label class="setting"><input id="states" type="checkbox"> 상태창 표시</label><label class="setting">외전 표시 <select id="extras"><option value="hide">숨기기</option><option value="fold">접어서 표시</option><option value="open">항상 펼치기</option></select></label><label class="setting">본문 언어 <select id="language"><option value="translated">번역본 우선</option><option value="original">원문</option></select></label><button id="export">본문 TXT 저장</button></aside><main id="library"><h1>내 서재</h1><p>파일은 기기 안에서만 처리됩니다. 이미지나 ZIP을 등록할 때 새 폴더 또는 기존 폴더를 선택할 수 있어요. 이름이 겹치는 이미지는 작품 아래에서 폴더를 선택하세요.</p><div class="tools"><label class="pick">＋ JSONL<input id="logs" type="file" multiple></label><label class="pick">＋ 이미지 / ZIP<input id="assets" type="file" accept="image/*,.zip" multiple></label></div><p id="status" role="status"></p><section id="storage">
 <strong>서재 보관</strong>
 <p id="usage">저장 공간 확인 중…</p>
 <div class="tools">
@@ -321,7 +330,17 @@ article details{border:1px solid #8885;border-radius:10px;padding:12px;margin:1e
 <a id="download" hidden></a>
 <small>백업에는 작품, 이미지, 읽던 위치와 설정이 담겨요. 암호화되지 않으니 개인 폴더에 보관하세요. 브라우저 데이터를 지우면 영구 저장을 허용해도 서재가 사라져요.</small>
 </section>
-<div id="books"></div></main><main id="reader" hidden><article id="story"></article></main><script>
+<div id="books"></div></main>
+<dialog id="importDialog" aria-labelledby="importTitle">
+<h2 id="importTitle">이미지 저장 방식 선택</h2>
+<p id="importInfo"></p>
+<label>새 폴더 이름<input id="importName" type="text" maxlength="100"></label>
+<button type="button" id="importNew" autofocus>새 개별 폴더 만들기</button>
+<label>기존 폴더<select id="importTarget"></select></label>
+<p id="importImpact" role="status"></p>
+<button type="button" id="importOverwrite">선택한 폴더에 추가 / 덮어쓰기</button>
+<button type="button" id="importCancel">취소</button>
+</dialog><main id="reader" hidden><article id="story"></article></main><script>
 const $=id=>document.getElementById(id);let db,current=null,urls=[],prefs={};const key=s=>s.split(/[\\/]/).pop().normalize('NFC').toLowerCase();
 function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}function store(n,m='readonly'){return db.transaction(n,m).objectStore(n)}async function put(n,v){let t=db.transaction(n,'readwrite');t.objectStore(n).put(v);await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}async function init(){let r=indexedDB.open('ghost-library-v1',1);r.onupgradeneeded=()=>{for(let n of ['books','assets'])r.result.createObjectStore(n,{keyPath:'id'})};db=await request(r);await list();$('status').textContent=(await request(store('assets').count()))+'개 이미지 등록됨'}
 async function list(){let b=$('books');const [index,books]=await Promise.all([catalog(),request(store('books').getAll())]);b.replaceChildren();for(let x of books){let row=document.createElement('div');row.className='book';let open=document.createElement('button');open.textContent=x.name+' · '+x.messages.length+'개 장면'+(saved(x).index>0||saved(x).pixel>0?' · 이어 읽기':'');open.onclick=()=>read(x);let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{if(confirm('서재에서 삭제할까요?')){await request(store('books','readwrite').delete(x.id));discardLink();refreshStorage();list()}};let rename=document.createElement('button');rename.textContent='이름 변경';rename.onclick=async()=>{let value=prompt('새 작품 제목을 입력하세요',x.name);if(value===null)return;let name=value.trim();if(!name){alert('제목을 입력해 주세요.');return}if(name===x.name)return;rename.disabled=true;try{await updateBook(x.id,{name});discardLink();$('status').textContent='작품 이름 변경 완료';await list()}catch(e){$('status').textContent='이름 변경 실패: '+e.message;rename.disabled=false}};row.append(open,rename,del);b.append(row);const picker=folderPicker(x,index);if(picker)b.append(picker)}}
@@ -352,23 +371,31 @@ function assetIndex(ids) {
 async function catalog() {
     return assetIndex(await request(store('assets').getAllKeys()));
 }
-function resolveImage(index,name,folder) {
+function resolveImage(index,name,folder,fallbacks) {
     const matches = index.byName.get(name);
     if (!matches) return null;
     if (matches.size === 1) return matches.values().next().value;
-    return matches.get(folder) || matches.get('') || null;
+    if (matches.has(folder)) return matches.get(folder);
+    const prior = fallbacks?.[name];
+    if (prior && [...matches.values()].includes(prior)) return prior;
+    return matches.get('') || null;
 }
-function matchingFolders(book,index) {
-    const choices = new Set();
+function bookImageNames(book) {
+    const names = new Set();
     for (const m of book.messages) {
         const versions = typeof m === 'string' ? [m] : [m.original,m.translated];
         for (const text of versions) {
             if (!text) continue;
-            for (const match of text.matchAll(/\{\{img::([^}]+)\}\}/gi)) {
-                const matches = index.byName.get(key(match[1]));
-                if (matches?.size > 1) for (const folder of matches.keys()) choices.add(folder);
-            }
+            for (const match of text.matchAll(/\{\{img::([^}]+)\}\}/gi)) names.add(key(match[1]));
         }
+    }
+    return names;
+}
+function matchingFolders(book,index) {
+    const choices = new Set();
+    for (const name of bookImageNames(book)) {
+        const matches = index.byName.get(name);
+        if (matches?.size > 1) for (const folder of matches.keys()) choices.add(folder);
     }
     return choices;
 }
@@ -378,15 +405,15 @@ function folderPicker(book,index) {
     const label = document.createElement('label'), select = document.createElement('select');
     label.className = 'folderPicker';
     label.append('중복 이미지',select);
-    if (!choices.has('')) select.add(new Option('폴더 선택…',''));
+    select.add(new Option('자동 (기존 연결 유지)','__auto__'));
     for (const folder of choices) select.add(new Option(index.labels.get(folder),folder));
-    select.value = choices.has(book.assetFolder) ? book.assetFolder : '';
+    select.value = choices.has(book.assetFolder) ? book.assetFolder : '__auto__';
     select.onchange = () => {
-        const assetFolder = select.value;
+        const assetFolder = select.value === '__auto__' ? undefined : select.value;
         libraryTask(async () => {
             await updateBook(book.id,{assetFolder});
             await list();
-            notify(book.name+' · '+(assetFolder ? index.labels.get(assetFolder) : choices.has('') ? '공용' : '선택 해제'));
+            notify(book.name+' · '+(assetFolder === undefined ? '자동' : index.labels.get(assetFolder)));
         });
     };
     return label;
@@ -408,35 +435,119 @@ function imageEntry(name,data) {
     const ext = name.split('.').pop().toLowerCase();
     return {id:key(name),blob:new Blob([data],{type:'image/'+(ext==='jpg'?'jpeg':ext)})};
 }
+// The dialog never writes data; cancellation leaves the library untouched.
+function chooseImageDestination(index, entries, label) {
+    const dialog = $('importDialog'), target = $('importTarget'), name = $('importName');
+    const impact = $('importImpact'), overwrite = $('importOverwrite');
+    name.value = label || '개별 이미지';
+    $('importInfo').textContent = (label || '개별 이미지')+' · 이미지 '+entries.length+'개를 어떻게 저장할까요?';
+    target.replaceChildren();
+    const overlap = new Map();
+    for (const e of entries) for (const folder of index.byName.get(e.id)?.keys() || []) {
+        overlap.set(folder,(overlap.get(folder)||0)+1);
+    }
+    const folders = [...index.labels.keys()].sort((a,b)=>(overlap.get(b)||0)-(overlap.get(a)||0));
+    for (const folder of folders) target.add(new Option(index.labels.get(folder),folder));
+    const count = () => overlap.get(target.value)||0;
+    const refresh = () => {
+        const n = count();
+        impact.textContent = '같은 이름 '+n+'개 교체 · 새 이미지 '+(entries.length-n)+'개 추가. 다른 이미지와 작품은 그대로 유지됩니다.';
+        overwrite.textContent = n ? n+'개 덮어쓰기 / 나머지 추가' : '선택한 폴더에 추가';
+    };
+    target.onchange = refresh;
+    refresh();
+    return new Promise(resolve => {
+        let choice = null;
+        dialog.addEventListener('close',()=>resolve(choice),{once:true});
+        $('importNew').onclick = () => {
+            const title = name.value.trim().normalize('NFC').replace(/[\\/]/g,'_');
+            if (!title) { name.focus(); return; }
+            choice = {mode:'new',label:title};
+            dialog.close();
+        };
+        overwrite.onclick = () => {
+            const n = count(), folder = target.value;
+            if (n && !confirm(index.labels.get(folder)+' 폴더에서 같은 이름 이미지 '+n+'개를 덮어쓸까요? 다른 파일은 삭제하지 않습니다.')) return;
+            choice = {mode:'existing',prefix:folder,label:index.labels.get(folder),
+                collisions:entries.filter(e=>index.byName.get(e.id)?.has(folder)).map(e=>e.id)};
+            dialog.close();
+        };
+        $('importCancel').onclick = () => dialog.close();
+        dialog.showModal();
+    });
+}
+function writeImages(entries,choice) {
+    // Keep the actual writes, including any image links to preserve, in one atomic transaction.
+    return new Promise((resolve,reject) => {
+        const tx = db.transaction(['assets','books'],'readwrite');
+        const target = tx.objectStore('assets'), books = tx.objectStore('books');
+        let result, failure;
+        tx.oncomplete = () => resolve(result);
+        tx.onabort = () => reject(failure || tx.error || Error('이미지 저장 실패'));
+        const keys = target.getAllKeys();
+        keys.onsuccess = () => {
+            try {
+                const before = assetIndex(keys.result);
+                let prefix = choice.prefix, label = choice.label;
+                if (choice.mode === 'new') {
+                    const used = new Set(before.labels.values()), base = label;
+                    let n = 2;
+                    while (used.has(label)) label = base+' ('+(n++)+')';
+                    prefix = crypto.randomUUID()+'/'+label+'/';
+                } else {
+                    const approved = new Set(choice.collisions);
+                    const actual = entries.filter(e=>before.byName.get(e.id)?.has(prefix)).map(e=>e.id);
+                    if (!before.labels.has(prefix) || actual.length !== choice.collisions.length ||
+                        actual.some(id=>!approved.has(id))) throw Error('다른 탭에서 폴더가 변경됐어요. 다시 등록해 주세요.');
+                }
+                const nextIds = new Set(keys.result);
+                for (const {id,blob} of entries) {
+                    const row = {id:prefix+id,blob};
+                    nextIds.add(row.id);
+                    if (choice.mode === 'new') target.add(row);
+                    else target.put(row);
+                }
+                const after = assetIndex(nextIds);
+                const conflicts = new Set(entries.filter(e=>before.byName.has(e.id) &&
+                    !before.byName.get(e.id).has(prefix)).map(e=>e.id));
+                if (conflicts.size) {
+                    const cursor = books.openCursor();
+                    cursor.onsuccess = () => {
+                        try {
+                            const c = cursor.result;
+                            if (!c) return;
+                            const book = c.value;
+                            const fallbacks = {...book.assetFallbacks};
+                            let changed = false;
+                            for (const name of bookImageNames(book)) {
+                                if (!conflicts.has(name)) continue;
+                                const old = resolveImage(before,name,book.assetFolder,book.assetFallbacks);
+                                const next = resolveImage(after,name,book.assetFolder,book.assetFallbacks);
+                                if (old && old !== next && !after.byName.get(name)?.has(book.assetFolder)) {
+                                    fallbacks[name] = old; changed = true;
+                                }
+                            }
+                            if (changed) c.update({...book,assetFallbacks:fallbacks});
+                            c.continue();
+                        } catch(e) { failure=e; tx.abort(); }
+                    };
+                }
+                result = {label,replaced:choice.mode==='existing'?choice.collisions.length:0};
+            } catch(e) { failure=e; tx.abort(); }
+        };
+    });
+}
 async function addImages(entries,label) {
     if (!entries.length) throw Error('등록할 이미지가 없어요.');
     const names = new Set(entries.map(e=>e.id));
-    if (names.size !== entries.length) throw Error('같은 ZIP 안에 이름이 같은 이미지가 있어요. ZIP을 나눠 주세요.');
-    const index = await catalog();
-    if (!label && entries.some(e=>index.byName.has(e.id))) label = '개별 이미지';
-    let prefix = '';
-    if (label) {
-        const base = label.normalize('NFC').replace(/[\\/]/g,'_');
-        const used = new Set(index.labels.values());
-        let n = 2;
-        label = base;
-        while (used.has(label)) label = base+' ('+(n++)+')';
-        prefix = crypto.randomUUID()+'/'+label+'/';
-    }
-    // add() never replaces an existing key. A failed batch aborts as a unit.
-    await new Promise((resolve,reject) => {
-        const tx = db.transaction('assets','readwrite'), target = tx.objectStore('assets');
-        tx.oncomplete = () => resolve();
-        tx.onabort = () => reject(tx.error || Error('이미지 저장 실패'));
-        try {
-            for (const {id,blob} of entries) target.add({id:prefix+id,blob});
-        } catch (e) { tx.abort(); reject(e); }
-    });
-    return label || '공용';
+    if (names.size !== entries.length) throw Error('같은 이름의 이미지가 있어요. 파일을 나눠 주세요.');
+    const choice = await chooseImageDestination(await catalog(),entries,label);
+    if (!choice) return null;
+    return writeImages(entries,choice);
 }
 $('assets').onchange = async e => {
     const files = Array.from(e.target.files);
-    const added = [], errors = [];
+    const added = [], errors = [], cancelled = [];
     const loose = files.filter(f=>!/\.zip$/i.test(f.name));
     const jobs = files.filter(f=>/\.zip$/i.test(f.name)).map(f=>({
         name:f.name, run:async()=>addImages(await unzip(f),f.name.replace(/\.zip$/i,'') || 'ZIP')
@@ -444,13 +555,18 @@ $('assets').onchange = async e => {
     if (loose.length) jobs.push({name:'개별 이미지',run:()=>addImages(loose.map(f=>imageEntry(f.name,f)))});
     e.target.value = '';
     for (const job of jobs) {
-        $('status').textContent = job.name+' 등록 중';
-        try { added.push(await job.run()); }
-        catch (err) { errors.push(job.name+' · '+err.message); }
+        $('status').textContent = job.name+' 등록 준비 중';
+        try {
+            const result = await job.run();
+            if (result) added.push(result.label+(result.replaced?' (덮어쓰기 '+result.replaced+'개)':''));
+            else cancelled.push(job.name);
+        }
+        catch (err) { errors.push(job.name+' · '+(err.name==='QuotaExceededError'?'저장 공간 부족: 기존 데이터 유지됨':err.message)); }
     }
     await list();
     $('status').textContent = (await request(store('assets').count()))+'개 이미지 등록됨'
-        +(added.length?' · 추가한 폴더 '+added.join(', '):'')
+        +(added.length?' · 저장한 폴더 '+added.join(', '):'')
+        +(cancelled.length?' · 취소 '+cancelled.join(', '):'')
         +(errors.length?' · 등록 실패 '+errors.join(' / '):'');
 };
 function extras(s,mode){let depth=0,last=0,out='';for(let m of s.matchAll(/<\/?details\b[^>]*>/gi)){if(!depth)out+=s.slice(last,m.index);if(/^<\//.test(m[0]))depth=Math.max(0,depth-1);else depth++;last=m.index+m[0].length}return mode==='hide'?out+(!depth?s.slice(last):''):s}
@@ -510,7 +626,7 @@ let restoring=false, generation=0;
 function position(){let nodes=$('story').children,y=$('home').getBoundingClientRect().bottom+12,lo=0,hi=nodes.length;while(lo<hi){let m=(lo+hi)>>1;if(nodes[m].getBoundingClientRect().bottom<=y)lo=m+1;else hi=m}let n=nodes[Math.min(lo,nodes.length-1)];if(!n)return null;let r=n.getBoundingClientRect();return {index:Math.min(lo,nodes.length-1),fraction:Math.max(0,Math.min(1,(y-r.top)/Math.max(1,r.height))),pixel:scrollY}}
 function saved(b){try{return JSON.parse(localStorage.getItem('anchor:'+b.id))||{pixel:Number(localStorage.getItem('pos:'+b.id)||0)}}catch{return {pixel:0}}}
 function jump(p){let n=$('story').children[p.index];if(n){let r=n.getBoundingClientRect();scrollTo(0,scrollY+r.top+r.height*p.fraction-$('home').getBoundingClientRect().bottom-12)}else scrollTo(0,p.pixel||0)}
-async function read(b,restore=true){discardLink();let target=restore?saved(b):position()||saved(b),token=++generation;restoring=true;current=b;clearFind();$("first").hidden=false;$("find").hidden=false;urls.forEach(URL.revokeObjectURL);urls=[];$('library').hidden=true;$('reader').hidden=false;$('title').textContent=b.name;$('story').replaceChildren();for(let s of b.messages){let el=document.createElement('section');el.className='msg';el.append(render(clean(messageText(s),s.isUser)));$('story').append(el)}const index=await catalog();if(token!==generation)return;let cache=new Map();for(let el of $('story').querySelectorAll('.asset')){let k=el.dataset.file;if(!cache.has(k)){let id=resolveImage(index,k,b.assetFolder);let a=id?await request(store('assets').get(id)):null;if(token!==generation)return;let url=a?URL.createObjectURL(a.blob):null;if(url)urls.push(url);cache.set(k,url)}if(cache.get(k)){let im=document.createElement('img');im.alt=k;im.src=cache.get(k);el.append(im);await new Promise(ok=>{if(im.complete)return ok();im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true});setTimeout(ok,1500)});if(token!==generation)return;if(im.naturalWidth){im.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;im.style.width='min(100%, '+Math.min(400,im.naturalWidth,800*im.naturalWidth/im.naturalHeight)+'px)';im.style.height='auto'}}else el.hidden=true}for(let el of $('story').querySelectorAll('.glitch-shatter,.glitch-chromatic'))if(!el.dataset.text)el.dataset.text=el.textContent;if(token!==generation)return;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;if(resetGeneration===token)scrollTo(0,0);else jump(target);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;restoring=false;save();if(!$("findbar").hidden)searchStory(false)}
+async function read(b,restore=true){discardLink();let target=restore?saved(b):position()||saved(b),token=++generation;restoring=true;current=b;clearFind();$("first").hidden=false;$("find").hidden=false;urls.forEach(URL.revokeObjectURL);urls=[];$('library').hidden=true;$('reader').hidden=false;$('title').textContent=b.name;$('story').replaceChildren();for(let s of b.messages){let el=document.createElement('section');el.className='msg';el.append(render(clean(messageText(s),s.isUser)));$('story').append(el)}const index=await catalog();if(token!==generation)return;let cache=new Map();for(let el of $('story').querySelectorAll('.asset')){let k=el.dataset.file;if(!cache.has(k)){let id=resolveImage(index,k,b.assetFolder,b.assetFallbacks);let a=id?await request(store('assets').get(id)):null;if(token!==generation)return;let url=a?URL.createObjectURL(a.blob):null;if(url)urls.push(url);cache.set(k,url)}if(cache.get(k)){let im=document.createElement('img');im.alt=k;im.src=cache.get(k);el.append(im);await new Promise(ok=>{if(im.complete)return ok();im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true});setTimeout(ok,1500)});if(token!==generation)return;if(im.naturalWidth){im.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;im.style.width='min(100%, '+Math.min(400,im.naturalWidth,800*im.naturalWidth/im.naturalHeight)+'px)';im.style.height='auto'}}else el.hidden=true}for(let el of $('story').querySelectorAll('.glitch-shatter,.glitch-chromatic'))if(!el.dataset.text)el.dataset.text=el.textContent;if(token!==generation)return;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;if(resetGeneration===token)scrollTo(0,0);else jump(target);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;restoring=false;save();if(!$("findbar").hidden)searchStory(false)}
 function save(){if(current&&!restoring){try{let p=position();if(p)localStorage.setItem('anchor:'+current.id,JSON.stringify(p));localStorage.setItem('pos:'+current.id,String(scrollY))}catch{}}}window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('scroll',()=>{if(current){save();$('bar').style.width=Math.min(100,100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'}},{passive:true});$('home').onclick=()=>{save();generation++;restoring=false;current=null;closeFind();$("panel").hidden=true;$("first").hidden=true;$("find").hidden=true;$('reader').hidden=true;$('library').hidden=false;$('title').textContent='괴담 서재';list();$('bar').style.width='0';scrollTo(0,0)};$('settings').onclick=()=>{closeFind();measureHead();$('panel').hidden=!$('panel').hidden};
 const prefKeys = ['light','images','effects','choices','numbered','states','extras','language','size','line'];
 function loadPrefs(values) {
