@@ -343,8 +343,66 @@ article details{border:1px solid #8885;border-radius:10px;padding:12px;margin:1e
 </dialog><main id="reader" hidden><article id="story"></article></main><script>
 const $=id=>document.getElementById(id);let db,current=null,urls=[],prefs={};const key=s=>s.split(/[\\/]/).pop().normalize('NFC').toLowerCase();
 function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}function store(n,m='readonly'){return db.transaction(n,m).objectStore(n)}async function put(n,v){let t=db.transaction(n,'readwrite');t.objectStore(n).put(v);await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}async function init(){let r=indexedDB.open('ghost-library-v1',1);r.onupgradeneeded=()=>{for(let n of ['books','assets'])r.result.createObjectStore(n,{keyPath:'id'})};db=await request(r);await list();$('status').textContent=(await request(store('assets').count()))+'개 이미지 등록됨'}
-async function list(){let b=$('books');const [index,books]=await Promise.all([catalog(),request(store('books').getAll())]);b.replaceChildren();for(let x of books){let row=document.createElement('div');row.className='book';let open=document.createElement('button');open.textContent=x.name+' · '+x.messages.length+'개 장면'+(saved(x).index>0||saved(x).pixel>0?' · 이어 읽기':'');open.onclick=()=>read(x);let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{if(confirm('서재에서 삭제할까요?')){await request(store('books','readwrite').delete(x.id));discardLink();refreshStorage();list()}};let rename=document.createElement('button');rename.textContent='이름 변경';rename.onclick=async()=>{let value=prompt('새 작품 제목을 입력하세요',x.name);if(value===null)return;let name=value.trim();if(!name){alert('제목을 입력해 주세요.');return}if(name===x.name)return;rename.disabled=true;try{await updateBook(x.id,{name});discardLink();$('status').textContent='작품 이름 변경 완료';await list()}catch(e){$('status').textContent='이름 변경 실패: '+e.message;rename.disabled=false}};row.append(open,rename,del);b.append(row);const picker=folderPicker(x,index);if(picker)b.append(picker)}}
-$('logs').onchange=async e=>{try{for(let f of e.target.files){let messages=[],bad=0;for(let l of (await f.text()).split(/\r?\n/)){if(!l.trim())continue;try{let x=JSON.parse(l.replace(/^\uFEFF/,''));if(typeof x.mes==='string'&&x.mes.trim())messages.push({isUser:x.is_user===true,original:typeof x.extra?.original_text_for_translation==='string'&&x.extra.original_text_for_translation.trim()?x.extra.original_text_for_translation:x.mes,translated:typeof x.extra?.display_text==='string'?x.extra.display_text:''})}catch{bad++}}if(!messages.length)throw Error('본문 없음: '+f.name);await put('books',{id:crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random()+'',name:f.name.replace(/\.jsonl?$/i,''),messages});$('status').textContent=f.name+' 등록 완료'+(bad?' / 읽지 못한 줄 '+bad:'')}await list()}catch(e){$('status').textContent=e.message}e.target.value=''};
+// Keep original filenames separate from user-edited titles.
+const chatFileName = name => name.replace(/\.jsonl?$/i,'').normalize('NFC');
+const positiveTime = value => Number.isFinite(value) && value > 0 ? value : 0;
+function lastViewed(book) {
+    if (positiveTime(book.lastRead)) return book.lastRead;
+    // Pre-update books have reading positions but no historical timestamps.
+    try {
+        if (localStorage.getItem('anchor:'+book.id) !== null ||
+            localStorage.getItem('pos:'+book.id) !== null) return 1;
+    } catch {}
+    return 0;
+}
+function compareBooks(a,b) {
+    return lastViewed(b)-lastViewed(a) ||
+        positiveTime(b.importedAt)-positiveTime(a.importedAt) ||
+        a.name.localeCompare(b.name,'ko');
+}
+function sameChatMessages(a,b) {
+    return a.length === b.length && a.every((m,i) => {
+        const n = b[i];
+        return m === n || (typeof m === 'object' && m !== null &&
+            typeof n === 'object' && n !== null &&
+            m.isUser === n.isUser && m.original === n.original &&
+            (m.translated || '') === (n.translated || ''));
+    });
+}
+function findChatFile(books,sourceName,messages) {
+    const known = books.filter(book => book.sourceName === sourceName);
+    const legacy = books.filter(book => typeof book.sourceName !== 'string');
+    const byName = legacy.filter(book => book.name.normalize('NFC') === sourceName);
+    // Old versions did not save the filename. Exact parsed content is a
+    // fallback for those books if the user had already renamed the title.
+    const matches = known.length ? known : byName.length ? byName :
+        legacy.filter(book => sameChatMessages(book.messages,messages));
+    return matches.sort((a,b) => compareBooks(a,b) ||
+        (saved(b).index || 0)-(saved(a).index || 0) ||
+        (saved(b).pixel || 0)-(saved(a).pixel || 0))[0];
+}
+function uploadChat(fileName,messages) {
+    const sourceName = chatFileName(fileName);
+    return new Promise((resolve,reject) => {
+        const tx = db.transaction('books','readwrite'), books = tx.objectStore('books');
+        const lookup = books.getAll();
+        let replaced = false;
+        lookup.onsuccess = () => {
+            const old = findChatFile(lookup.result,sourceName,messages);
+            replaced = !!old;
+            // Reuse the ID: saved positions, custom titles and image mappings
+            // remain associated with the same book.
+            books.put(old ? {...old,sourceName,messages} : {
+                id: crypto.randomUUID ? crypto.randomUUID() : Date.now()+Math.random()+'',
+                name: sourceName, sourceName, messages, importedAt: Date.now()
+            });
+        };
+        tx.oncomplete = () => resolve(replaced);
+        tx.onabort = () => reject(tx.error || Error('채팅 파일을 저장하지 못했어요.'));
+    });
+}
+async function list(){let b=$('books');const [index,books]=await Promise.all([catalog(),request(store('books').getAll())]);books.sort(compareBooks);b.replaceChildren();for(let x of books){let row=document.createElement('div');row.className='book';let open=document.createElement('button');open.textContent=x.name+' · '+x.messages.length+'개 장면'+(saved(x).index>0||saved(x).pixel>0?' · 이어 읽기':'');open.onclick=()=>read(x);let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{if(confirm('서재에서 삭제할까요?')){await request(store('books','readwrite').delete(x.id));discardLink();refreshStorage();list()}};let rename=document.createElement('button');rename.textContent='이름 변경';rename.onclick=async()=>{let value=prompt('새 작품 제목을 입력하세요',x.name);if(value===null)return;let name=value.trim();if(!name){alert('제목을 입력해 주세요.');return}if(name===x.name)return;rename.disabled=true;try{await updateBook(x.id,{name});discardLink();$('status').textContent='작품 이름 변경 완료';await list()}catch(e){$('status').textContent='이름 변경 실패: '+e.message;rename.disabled=false}};row.append(open,rename,del);b.append(row);const picker=folderPicker(x,index);if(picker)b.append(picker)}}
+$('logs').onchange=async e=>{try{for(let f of e.target.files){let messages=[],bad=0;for(let l of (await f.text()).split(/\r?\n/)){if(!l.trim())continue;try{let x=JSON.parse(l.replace(/^\uFEFF/,''));if(typeof x.mes==='string'&&x.mes.trim())messages.push({isUser:x.is_user===true,original:typeof x.extra?.original_text_for_translation==='string'&&x.extra.original_text_for_translation.trim()?x.extra.original_text_for_translation:x.mes,translated:typeof x.extra?.display_text==='string'?x.extra.display_text:''})}catch{bad++}}if(!messages.length)throw Error('본문 없음: '+f.name);const replaced=await uploadChat(f.name,messages);$('status').textContent=f.name+(replaced?' 덮어쓰기 완료':' 등록 완료')+(bad?' / 읽지 못한 줄 '+bad:'')}await list()}catch(e){$('status').textContent=e.message}e.target.value=''};
 // ZIP central directory, stored or raw deflate; no external dependencies.
 async function unzip(f){const entries=[];let a=await f.arrayBuffer(),v=new DataView(a),u=new Uint8Array(a),end=-1;for(let i=a.byteLength-22;i>=Math.max(0,a.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){end=i;break}if(end<0)throw Error('ZIP 형식을 읽을 수 없습니다');let p=v.getUint32(end+16,true),count=v.getUint16(end+10,true);for(let i=0;i<count;i++){if(v.getUint32(p,true)!==0x02014b50)throw Error('지원하지 않는 ZIP');let method=v.getUint16(p+10,true),flags=v.getUint16(p+8,true),len=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),ex=v.getUint16(p+30,true),co=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=new TextDecoder().decode(u.slice(p+46,p+46+nl));p+=46+nl+ex+co;if(!/\.(png|jpe?g|gif|webp|avif)$/i.test(name)||name.includes('__MACOSX'))continue;if(flags&1)throw Error('암호 ZIP 미지원');let start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=u.slice(start,start+len);if(method===8)data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(method!==0)throw Error('지원하지 않는 압축 방식');entries.push(imageEntry(name,data))}return entries}
 // Old keys are bare filenames. New keys carry the folder identity and label
@@ -626,7 +684,7 @@ let restoring=false, generation=0;
 function position(){let nodes=$('story').children,y=$('home').getBoundingClientRect().bottom+12,lo=0,hi=nodes.length;while(lo<hi){let m=(lo+hi)>>1;if(nodes[m].getBoundingClientRect().bottom<=y)lo=m+1;else hi=m}let n=nodes[Math.min(lo,nodes.length-1)];if(!n)return null;let r=n.getBoundingClientRect();return {index:Math.min(lo,nodes.length-1),fraction:Math.max(0,Math.min(1,(y-r.top)/Math.max(1,r.height))),pixel:scrollY}}
 function saved(b){try{return JSON.parse(localStorage.getItem('anchor:'+b.id))||{pixel:Number(localStorage.getItem('pos:'+b.id)||0)}}catch{return {pixel:0}}}
 function jump(p){let n=$('story').children[p.index];if(n){let r=n.getBoundingClientRect();scrollTo(0,scrollY+r.top+r.height*p.fraction-$('home').getBoundingClientRect().bottom-12)}else scrollTo(0,p.pixel||0)}
-async function read(b,restore=true){discardLink();let target=restore?saved(b):position()||saved(b),token=++generation;restoring=true;current=b;clearFind();$("first").hidden=false;$("find").hidden=false;urls.forEach(URL.revokeObjectURL);urls=[];$('library').hidden=true;$('reader').hidden=false;$('title').textContent=b.name;$('story').replaceChildren();for(let s of b.messages){let el=document.createElement('section');el.className='msg';el.append(render(clean(messageText(s),s.isUser)));$('story').append(el)}const index=await catalog();if(token!==generation)return;let cache=new Map();for(let el of $('story').querySelectorAll('.asset')){let k=el.dataset.file;if(!cache.has(k)){let id=resolveImage(index,k,b.assetFolder,b.assetFallbacks);let a=id?await request(store('assets').get(id)):null;if(token!==generation)return;let url=a?URL.createObjectURL(a.blob):null;if(url)urls.push(url);cache.set(k,url)}if(cache.get(k)){let im=document.createElement('img');im.alt=k;im.src=cache.get(k);el.append(im);await new Promise(ok=>{if(im.complete)return ok();im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true});setTimeout(ok,1500)});if(token!==generation)return;if(im.naturalWidth){im.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;im.style.width='min(100%, '+Math.min(400,im.naturalWidth,800*im.naturalWidth/im.naturalHeight)+'px)';im.style.height='auto'}}else el.hidden=true}for(let el of $('story').querySelectorAll('.glitch-shatter,.glitch-chromatic'))if(!el.dataset.text)el.dataset.text=el.textContent;if(token!==generation)return;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;if(resetGeneration===token)scrollTo(0,0);else jump(target);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;restoring=false;save();if(!$("findbar").hidden)searchStory(false)}
+async function read(b,restore=true){discardLink();let target=restore?saved(b):position()||saved(b),token=++generation;restoring=true;current=b;if(restore){b.lastRead=Date.now();updateBook(b.id,{lastRead:b.lastRead}).catch(e=>console.warn('최근 열람 시간 저장 실패',e))}clearFind();$("first").hidden=false;$("find").hidden=false;urls.forEach(URL.revokeObjectURL);urls=[];$('library').hidden=true;$('reader').hidden=false;$('title').textContent=b.name;$('story').replaceChildren();for(let s of b.messages){let el=document.createElement('section');el.className='msg';el.append(render(clean(messageText(s),s.isUser)));$('story').append(el)}const index=await catalog();if(token!==generation)return;let cache=new Map();for(let el of $('story').querySelectorAll('.asset')){let k=el.dataset.file;if(!cache.has(k)){let id=resolveImage(index,k,b.assetFolder,b.assetFallbacks);let a=id?await request(store('assets').get(id)):null;if(token!==generation)return;let url=a?URL.createObjectURL(a.blob):null;if(url)urls.push(url);cache.set(k,url)}if(cache.get(k)){let im=document.createElement('img');im.alt=k;im.src=cache.get(k);el.append(im);await new Promise(ok=>{if(im.complete)return ok();im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true});setTimeout(ok,1500)});if(token!==generation)return;if(im.naturalWidth){im.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;im.style.width='min(100%, '+Math.min(400,im.naturalWidth,800*im.naturalWidth/im.naturalHeight)+'px)';im.style.height='auto'}}else el.hidden=true}for(let el of $('story').querySelectorAll('.glitch-shatter,.glitch-chromatic'))if(!el.dataset.text)el.dataset.text=el.textContent;if(token!==generation)return;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;if(resetGeneration===token)scrollTo(0,0);else jump(target);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(token!==generation)return;restoring=false;save();if(!$("findbar").hidden)searchStory(false)}
 function save(){if(current&&!restoring){try{let p=position();if(p)localStorage.setItem('anchor:'+current.id,JSON.stringify(p));localStorage.setItem('pos:'+current.id,String(scrollY))}catch{}}}window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('scroll',()=>{if(current){save();$('bar').style.width=Math.min(100,100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'}},{passive:true});$('home').onclick=()=>{save();generation++;restoring=false;current=null;closeFind();$("panel").hidden=true;$("first").hidden=true;$("find").hidden=true;$('reader').hidden=true;$('library').hidden=false;$('title').textContent='괴담 서재';list();$('bar').style.width='0';scrollTo(0,0)};$('settings').onclick=()=>{closeFind();measureHead();$('panel').hidden=!$('panel').hidden};
 const prefKeys = ['light','images','effects','choices','numbered','states','extras','language','size','line'];
 function loadPrefs(values) {
