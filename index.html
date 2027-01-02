@@ -656,13 +656,20 @@ function clean(s, isUser = false) {
         .replace(/<tableEdit\b[^>]*>[\s\S]*?<\/tableEdit\s*>/gi, '')
         .replace(/\{\{\s*(?:prompt|promport|prompot|promt|프롬프트|프롬포트)(?:\s*::?[^{}]*)?\s*\}\}/gi, '')
         .replace(/§§/g, '').replace(/<\/?prose>/gi, '');
+    // Hide DEM planning/side-module output and Meatball metadata without changing saved messages.
+    // Only remove complete blocks; a missing closing tag must not swallow the story.
+    if (!isUser) {
+        s = s.replace(/<(scene_plan|scene_reasoning|outline|story_outline|relationships|bond|threads|story_threads|plotlines|psychological_states|psych|diaries|diary|meanwhile|hidden_truths|truths|momentum_engine|momentum|undercurrents|conflict|face|companions|(?:phi(?:['’]?s|_s)?[ _-]?)?scratch[ _-]?pad|ooc|fate)(?=[\s>])[^<>]*>[\s\S]*?<\/\1\s*>/gi, '')
+            .replace(/<extra(?=[\s>])[^<>]*>\s*[^·<\r\n]{1,160}·[\s\S]*?<\/extra\s*>/gi, '')
+            .replace(/<meatball[\w:-]*(?=[\s/>])[^<>]*\/\s*>|<(meatball[\w:-]*)(?=[\s>])[^<>]*>[\s\S]*?<\/\1\s*>/gi, '');
+    }
     s = extras(s, $('extras').value);
     s = s.replace(/<(affiliation|danger)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
-    const states = /<(stat|status|relationships|threads)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+    const states = /<(stat|status|tracker|relationships|bond|threads|story_threads)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
     const bareState = /^[ \t]*Date\s*=[^|\r\n]+\|\s*Time\s*=[^|\r\n]+\|\s*Location\s*=[^\r\n]+$/gim;
     if (!$('states').checked) s = s.replace(states, '').replace(bareState, '');
     if (!$('choices').checked) {
-        s = s.replace(/<choices\b[^>]*>[\s\S]*?<\/choices\s*>/gi, '');
+        s = s.replace(/<(choices|cyoa)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
         if (!isUser) {
             // A visible status panel may follow the final choice list.
             let end = s.length;
@@ -676,7 +683,7 @@ function clean(s, isUser = false) {
             if (filtered !== body) s = filtered + '\n' + s.slice(end);
         }
     }
-    return s.replace(/<\/?(?:choices|stat|status)\b[^>]*>/gi, '').trim();
+    return s.replace(/<\/?(?:choices|cyoa|stat|status|tracker|relationships|bond|threads|story_threads)\b[^>]*>/gi, '').trim();
 }
 function messageText(s){if(typeof s==='string')return s;return $('language').value==='original'?s.original:(s.translated?.trim()?s.translated:s.original)}
 function render(s){let frag=document.createDocumentFragment(),stack=[frag],re=/(\{\{img::([^}]+)\}\}|<span\b[^>]*>|<\/span>|<\/?(?:choices|relationships|threads|details|summary)\b[^>]*>|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*)/gi,last=0;for(let m of s.matchAll(re)){let parent=stack.at(-1);parent.append(document.createTextNode(s.slice(last,m.index)));last=m.index+m[0].length;if(m[2]){let el=document.createElement('span');el.className='asset';el.dataset.file=key(m[2]);parent.append(el)}else if(/^<span/i.test(m[0])){let el=document.createElement('span'),cl=m[0].match(/class=["'](glitch-[\w-]+)["']/i),dt=m[0].match(/data-text=["']([^"']*)["']/i);if(cl)el.className=cl[1];if(dt)el.dataset.text=dt[1];el.onclick=()=>el.classList.toggle('reveal');parent.append(el);stack.push(el)}else if(/^<\/span/i.test(m[0])){if(stack.length>1)stack.pop()}else if(/^<(details|summary)\b/i.test(m[0])){let tag=m[0].match(/^<(details|summary)/i)[1].toLowerCase(),el=document.createElement(tag);if(tag==='details')el.open=$('extras').value==='open';parent.append(el);stack.push(el)}else if(/^<\/(details|summary)\b/i.test(m[0])){let tag=m[0].match(/^<\/(details|summary)/i)[1].toLowerCase();if(stack.at(-1).nodeName?.toLowerCase()===tag)stack.pop()}else if(m[3]||m[4]){let el=document.createElement(m[3]?'strong':'em');el.textContent=m[3]||m[4];parent.append(el)}}stack.at(-1).append(document.createTextNode(s.slice(last)));return frag}
